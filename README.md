@@ -1,0 +1,2 @@
+# Interactive-Care-Organization-Website-CMS-Based-Responsive-Web-Solution
+I developed a modern and interactive Care Organization Website using CMS, HTML, CSS, JavaScript, and PHP. The website is designed to be fully responsive, user-friendly, and optimized for performance and search engines. It includes interactive contact forms, content management, accessibility-focused UI,and integrated maps for easy location tracking.
