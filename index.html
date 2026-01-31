@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Care Organisation Website</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        },
+                        secondary: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                        accent: {
+                            50: '#fefce8',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            300: '#fcd34d',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                            800: '#92400e',
+                            900: '#78350f',
+                        }
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                        'heading': ['Poppins', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #3b82f6 0%, #22c55e 50%, #f59e0b 100%);
+        }
+        .hero-gradient {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(34, 197, 94, 0.1) 50%, rgba(245, 158, 11, 0.1) 100%);
+        }
+        .smooth-scroll {
+            scroll-behavior: smooth;
+        }
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .service-card {
+            transition: all 0.3s ease;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .service-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .floating-chat {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .map-container {
+            height: 400px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        @media (max-width: 768px) {
+            .map-container {
+                height: 300px;
+            }
+        }
+        .form-input {
+            transition: all 0.3s ease;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 12px 16px;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.4);
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+        }
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(34, 197, 94, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans smooth-scroll">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-gradient-to-r from-primary-500 to-secondary-500 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-heart text-white text-xl"></i>
+                    </div>
+                    <span class="text-2xl font-bold text-gray-800 font-heading">Better Futures</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="text-gray-700 hover:text-primary-600 font-medium transition-colors">Home</a>
+                    <a href="#about" class="text-gray-700 hover:text-primary-600 font-medium transition-colors">About</a>
+                    <a href="#services" class="text-gray-700 hover:text-primary-600 font-medium transition-colors">Services</a>
+                    <a href="#contact" class="text-gray-700 hover:text-primary-600 font-medium transition-colors">Contact</a>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-gray-700 hover:text-primary-600">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden hidden bg-white border-t">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="#home" class="block px-3 py-2 text-gray-700 hover:text-primary-600 font-medium">Home</a>
+                <a href="#about" class="block px-3 py-2 text-gray-700 hover:text-primary-600 font-medium">About</a>
+                <a href="#services" class="block px-3 py-2 text-gray-700 hover:text-primary-600 font-medium">Services</a>
+                <a href="#contact" class="block px-3 py-2 text-gray-700 hover:text-primary-600 font-medium">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <!-- <section id="home" class="hero-gradient min-h-screen flex items-center justify-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-black opacity-20"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-white">
+            <div class="max-w-4xl mx-auto">
+                <h1 class="text-5xl md:text-7xl font-bold font-heading mb-6 leading-tight">
+                    Building <span class="text-accent-400">Bright</span> Futures
+                    <br>
+                    <span class="text-secondary-400">Together</span>
+                </h1>
+                <p class="text-xl md:text-2xl text-gray-100 mb-8 max-w-3xl mx-auto leading-relaxed">
+                    Providing exceptional residential care and support for children and young people, 
+                    creating safe, nurturing environments where every child can thrive.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <a href="#services" class="btn-primary text-white">Our Services</a>
+                    <a href="#contact" class="btn-secondary text-white">Get In Touch</a>
+                </div>
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-gray-50 to-transparent"></div>
+        </div>
+        <div class="absolute top-20 left-10 w-72 h-72 bg-primary-400 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
+        <div class="absolute top-40 right-10 w-72 h-72 bg-secondary-400 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
+        <div class="absolute bottom-40 left-20 w-72 h-72 bg-accent-400 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
+    </section> -->
+        <section id="home" style="
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+position:relative;
+overflow:hidden;
+background:url('https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+">
+
+  <!-- Dark overlay -->
+ <div style="position:absolute;inset:0;background: rgba(70,70,70,0.6);"></div>
+<!--   <div style="position:absolute;inset:0;background:rgba(0,0,0,0.45);"></div> -->
+
+  <!-- Content -->
+  <div style="
+position:relative;
+z-index:2;
+max-width:1200px;
+margin:auto;
+padding:0 20px;
+text-align:center;
+color:white;
+">
+
+    <h1 style="font-size:60px;font-weight:800;line-height:1.1;margin-bottom:20px;">
+      Building <span style="color:#fbbf24;">Bright</span> Futures<br>
+      <span style="color:#60a5fa;">Together</span>
+    </h1>
+
+    <p style="
+font-size:22px;
+max-width:800px;
+margin:0 auto 30px;
+line-height:1.6;
+color:#f3f4f6;
+">
+      Providing exceptional residential care and support for children and young people,
+      creating safe, nurturing environments where every child can thrive.
+    </p>
+
+    <div>
+      <a href="#services" style="
+padding:14px 32px;
+background:#6366f1;
+color:white;
+border-radius:30px;
+text-decoration:none;
+font-weight:600;
+margin-right:10px;
+display:inline-block;
+">
+        Our Services
+      </a>
+
+      <a href="#contact" style="
+padding:14px 32px;
+background:transparent;
+border:2px solid white;
+color:white;
+border-radius:30px;
+text-decoration:none;
+font-weight:600;
+display:inline-block;
+">
+        Get In Touch
+      </a>
+    </div>
+  </div>
+
+  <!-- Decorative blobs -->
+  <div style="position:absolute;top:80px;left:60px;width:220px;height:220px;background:#6366f1;border-radius:50%;filter:blur(80px);opacity:.5;"></div>
+  <div style="position:absolute;top:200px;right:60px;width:220px;height:220px;background:#22c55e;border-radius:50%;filter:blur(80px);opacity:.5;"></div>
+  <div style="position:absolute;bottom:150px;left:200px;width:220px;height:220px;background:#f59e0b;border-radius:50%;filter:blur(80px);opacity:.5;"></div>
+
+</section>
+
+
+    <!-- About Section -->
+    <section id="about" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold font-heading text-gray-800 mb-4">About Better Futures</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">Our mission is to create safe, nurturing environments where children can heal, grow, and build a foundation for a brighter future.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12 items-center mb-16">
+                <div class="fade-in">
+                    <h3 class="text-3xl font-bold text-gray-800 mb-6 font-heading">Our Commitment to Excellence</h3>
+                    <p class="text-lg text-gray-600 mb-6 leading-relaxed">
+                        At Better Futures, we believe every child deserves a safe, loving environment where they can reach their full potential. 
+                        Our experienced team provides personalized care, therapeutic support, and educational guidance to help children overcome challenges and build resilience.
+                    </p>
+                    <div class="space-y-4">
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center mt-1">
+                                <i class="fas fa-shield-alt text-primary-600 text-sm"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-800">Safeguarding First</h4>
+                                <p class="text-gray-600">Robust child protection policies and procedures ensure every child feels secure.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 bg-secondary-100 rounded-full flex items-center justify-center mt-1">
+                                <i class="fas fa-users text-secondary-600 text-sm"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-800">Expert Care Team</h4>
+                                <p class="text-gray-600">Qualified professionals with extensive experience in children's residential care.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 bg-accent-100 rounded-full flex items-center justify-center mt-1">
+                                <i class="fas fa-star text-accent-600 text-sm"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-800">Individualized Support</h4>
+                                <p class="text-gray-600">Tailored care plans that meet each child's unique needs and aspirations.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative fade-in">
+                <div >
+                     <img src="https://i.postimg.cc/hjKbpVX7/About.jpg">
+                    </div>
+            </div>
+
+            <!-- Mission Statement -->
+         
+         <div class="bg-gradient-to-r from-primary-50 to-secondary-50 rounded-3xl p-12 text-center fade-in visible" style="
+    width: 1226px;
+    height: 520px;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+">
+                <div class="max-w-4xl mx-auto">
+                    <i class="fas fa-quote-left text-4xl text-primary-500 mb-6"></i>
+                    <h3 class="text-3xl font-bold text-gray-800 mb-6 font-heading">Our Mission</h3>
+                    <p class="text-xl text-gray-700 leading-relaxed">
+                        To provide outstanding residential care that nurtures the wellbeing, development, and potential of every child in our care. 
+                        We create family-like environments where children feel valued, supported, and empowered to achieve their dreams.
+                    </p>
+                    <div class="mt-8 flex justify-center">
+                        <div class="grid md:grid-cols-3 gap-8 max-w-4xl w-full">
+                            <div class="text-center p-6">
+                                <div class="w-16 h-16 bg-primary-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-child text-white text-2xl"></i>
+                                </div>
+                                <h4 class="font-semibold text-gray-800 mb-2">200+</h4>
+                                <p class="text-gray-600">Children Supported</p>
+                            </div>
+                            <div class="text-center p-6">
+                                <div class="w-16 h-16 bg-secondary-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-home text-white text-2xl"></i>
+                                </div>
+                                <h4 class="font-semibold text-gray-800 mb-2">5</h4>
+                                <p class="text-gray-600">Residential Homes</p>
+                            </div>
+                            <div class="text-center p-6">
+                                <div class="w-16 h-16 bg-accent-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-award text-white text-2xl"></i>
+                                </div>
+                                <h4 class="font-semibold text-gray-800 mb-2">98%</h4>
+                                <p class="text-gray-600">Care Quality Rating</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+  
+                </div>
+            </div>
+
+
+
+
+
+          
+        </div> 
+
+
+     
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-24 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold font-heading text-gray-800 mb-4">Our Services</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">Comprehensive care tailored to meet the unique needs of each child, delivered by our expert team in nurturing environments.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+                <!-- Residential Care -->
+                <div class="service-card bg-white fade-in">
+                    <div class="p-8">
+                         <div >
+                            <img src="https://i.postimg.cc/cHMCLx31/Residential-Care.png">
+                            
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center font-heading">Residential Care</h3>
+                        <p class="text-gray-600 mb-6 text-center leading-relaxed">
+                            Safe, nurturing homes where children can feel secure and develop essential life skills in a family-like environment.
+                        </p>
+                        <ul class="space-y-3 mb-6">
+                            <li class="flex items-center space-x-3 text-gray-700">
+                                <i class="fas fa-check text-primary-500"></i>
+                                <span>24/7 professional care and support</span>
+                            </li>
+                            <li class="flex items-center space-x-3 text-gray-700">
+                                <i class="fas fa-check text-primary-500"></i>
+                                <span>Individualized care plans</span>
+                            </li>
+                            <li class="flex items-center space-x-3 text-gray-700">
+                                <i class="fas fa-check text-primary-500"></i>
+                                <span>Therapeutic interventions</span>
+                            </li>
+                        </ul>
+                        <a href="#contact" class="block w-full text-center btn-primary text-white">Learn More</a>
+                    </div>
+                </div>
+
+                <!-- Therapeutic Support -->
+                <div class="service-card bg-white fade-in">
+                    <div class="p-8">
+                        <div><img src="https://i.postimg.cc/2jnNqZWt/Therapeutic-Support2.png"></div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center font-heading">Therapeutic Support</h3>
+                        <p class="text-gray-600 mb-6 text-center leading-relaxed">
+                            Specialist interventions and counseling services to help children process emotions and build emotional resilience.
+                        </p>
+                        <ul class="space-y-3 mb-6">
+                            <li class="flex items-center space-x-3 text-gray-700">
+                                <i class="fas fa-check text-secondary-500"></i>
+                                <span>Individual and group therapy</span>
+                            </li>
+                            <li class="flex items-center space-x-3 text-gray-700">
+                                <i class="fas fa-check text-secondary-500"></i>
+                                <span>Trauma-informed care approaches</span>
+                            </li>
+                            <li class="flex items-center space-x-3 text-gray-700">
+                                <i class="fas fa-check text-secondary-500"></i>
+                                <span>Family therapy and support</span>
+                            </li>
+                        </ul>
+                        <a href="#contact" class="block w-full text-center btn-secondary text-white">Learn More</a>
+                    </div>
+                </div>
+
+                <!-- Education & Life Skills -->
+                <div class="service-card bg-white fade-in">
+                    <div class="p-8">
+                        <div><img src="https://i.postimg.cc/2jtL5gQN/Education-Support3.png"></div>
+
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center font-heading">Education & Life Skills</h3>
+                        <p class="text-gray-600 mb-6 text-center leading-relaxed">
+                            Comprehensive educational support and practical life skills training to prepare children for independent living.
+                        </p>
+                        <ul class="space-y-3 mb-6">
+                            <li class="flex items-center space-x-3 text-gray-700">
+                                <i class="fas fa-check text-accent-500"></i>
+                                <span>Educational mentoring and tutoring</span>
+                            </li>
+                            <li class="flex items-center space-x-3 text-gray-700">
+                                <i class="fas fa-check text-accent-500"></i>
+                                <span>Life skills workshops</span>
+                            </li>
+                            <li class="flex items-center space-x-3 text-gray-700">
+                                <i class="fas fa-check text-accent-500"></i>
+                                <span>Career guidance and planning</span>
+                            </li>
+                        </ul>
+                        <a href="#contact" class="block w-full text-center btn-primary text-white">Learn More</a>
+                    </div>
+                </div>
+
+                <!-- Family Support -->
+                <div class="service-card bg-white fade-in">
+                    <div class="p-8">
+                         <div >
+                            <img src="https://i.postimg.cc/0yfN7m1Z/Family-support2.png">
+                            
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center font-heading">Family Support</h3>
+                        <p class="text-gray-600 mb-6 text-center leading-relaxed">
+                            Dedicated support services to help families maintain connections and navigate the care journey together.
+                        </p>
+                        <ul class="space-y-3 mb-6">
+                            <li class="flex items-center space-x-3 text-gray-700">
+                                <i class="fas fa-check text-primary-500"></i>
+                                <span>Family contact and visitation</span>
+                            </li>
+                            <li class="flex items-center space-x-3 text-gray-700">
+                                <i class="fas fa-check text-primary-500"></i>
+                                <span>Parenting skills programs</span>
+                            </li>
+                            <li class="flex items-center space-x-3 text-gray-700">
+                                <i class="fas fa-check text-primary-500"></i>
+                                <span>Reunification support</span>
+                            </li>
+                        </ul>
+                        <a href="#contact" class="block w-full text-center btn-secondary text-white">Learn More</a>
+                    </div>
+                </div>
+
+                <!-- Transition Planning -->
+                <div class="service-card bg-white fade-in">
+                    <div class="p-8">
+                         <div >
+                            <img style="height:214px; width:320px;" src="https://i.postimg.cc/1XLCzfzF/Transition-Planning.png">
+                            
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center font-heading">Transition Planning</h3>
+                        <p class="text-gray-600 mb-6 text-center leading-relaxed">
+                            Carefully planned pathways to independence, ensuring young people are fully prepared for adult life.
+                        </p>
+                        <ul class="space-y-3 mb-6">
+                            <li class="flex items-center space-x-3 text-gray-700">
+                                <i class="fas fa-check text-secondary-500"></i>
+                                <span>Independence preparation programs</span>
+                            </li>
+                            <li class="flex items-center space-x-3 text-gray-700">
+                                <i class="fas fa-check text-secondary-500"></i>
+                                <span>Housing and employment support</span>
+                            </li>
+                            <li class="flex items-center space-x-3 text-gray-700">
+                                <i class="fas fa-check text-secondary-500"></i>
+                                <span>Life-long support networks</span>
+                            </li>
+                        </ul>
+                        <a href="#contact" class="block w-full text-center btn-primary text-white">Learn More</a>
+                    </div>
+                </div>
+
+                <!-- Outreach Services -->
+                <div class="service-card bg-white fade-in">
+                    <div class="p-8">
+                         <div >
+                            <img src="https://i.postimg.cc/02nKxhHg/Outreach-Services.png">
+                            
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center font-heading">Outreach Services</h3>
+                        <p class="text-gray-600 mb-6 text-center leading-relaxed">
+                            Community-based support and short-term interventions delivered directly where children need them most.
+                        </p>
+                        <ul class="space-y-3 mb-6">
+                            <li class="flex items-center space-x-3 text-gray-700">
+                                <i class="fas fa-check text-accent-500"></i>
+                                <span>Community outreach programs</span>
+                            </li>
+                            <li class="flex items-center space-x-3 text-gray-700">
+                                <i class="fas fa-check text-accent-500"></i>
+                                <span>Short-term assessment care</span>
+                            </li>
+                            <li class="flex items-center space-x-3 text-gray-700">
+                                <i class="fas fa-check text-accent-500"></i>
+                                <span>Crisis intervention support</span>
+                            </li>
+                        </ul>
+                        <a href="#contact" class="block w-full text-center btn-secondary text-white">Learn More</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Service Highlights -->
+            <div class="grid md:grid-cols-2 gap-12 fade-in">
+                <div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6 font-heading">Why Choose Better Futures?</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-start space-x-4 p-4 bg-white rounded-xl shadow-sm">
+                            <div class="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-star text-primary-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-800">Ofsted Rated 'Good'</h4>
+                                <p class="text-gray-600">Consistently high standards of care recognized by regulatory authorities.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4 p-4 bg-white rounded-xl shadow-sm">
+                            <div class="w-12 h-12 bg-secondary-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-clock text-secondary-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-800">24/7 Support</h4>
+                                <p class="text-gray-600">Round-the-clock care team ensuring children are supported at all times.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4 p-4 bg-white rounded-xl shadow-sm">
+                            <div class="w-12 h-12 bg-accent-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-users text-accent-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-800">Multi-Disciplinary Team</h4>
+                                <p class="text-gray-600">Social workers, therapists, teachers, and support staff working together.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6 font-heading">Care Quality Commitment</h3>
+                    <p class="text-gray-600 mb-6 leading-relaxed">
+                        Our care philosophy is built on respect, understanding, and partnership. We work closely with children, families, 
+                        and placing authorities to create individualized care plans that support each child's emotional, social, and educational development.
+                    </p>
+                    <div class="bg-gradient-to-r from-primary-50 to-secondary-50 p-6 rounded-xl">
+                        <blockquote class="text-gray-700 italic">
+                            "Every child who comes to Better Futures is treated as an individual with unique strengths, 
+                            needs, and aspirations. Our goal is to help them discover their potential and build confidence for the future."
+                        </blockquote>
+                        <cite class="mt-4 block text-right font-semibold text-gray-800">- Care Director</cite>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold font-heading text-gray-800 mb-4">Get In Touch</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">We're here to help and answer any questions you may have about our services. 
+                Please contact us using the form below or reach out directly to our team.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-12 mb-16">
+                <!-- Contact Form -->
+                <div class="fade-in">
+                    <div class="bg-gray-50 rounded-3xl p-8">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6 font-heading">Contact Form</h3>
+                        <form id="contactForm" class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Enquiry Type *</label>
+                                <select name="enquiryType" required class="form-input w-full">
+                                    <option value="">Select an option</option>
+                                    <option value="general">General Enquiry</option>
+                                    <option value="placement">Placement Enquiry</option>
+                                    <option value="partnership">Partnership/Referral</option>
+                                    <option value="media">Media/Press</option>
+                                    <option value="career">Careers</option>
+                                </select>
+                            </div>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">First Name *</label>
+                                    <input type="text" name="firstName" required class="form-input w-full" placeholder="Your first name">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Last Name *</label>
+                                    <input type="text" name="lastName" required class="form-input w-full" placeholder="Your last name">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Email Address *</label>
+                                <input type="email" name="email" required class="form-input w-full" placeholder="your.email@example.com">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                                <input type="tel" name="phone" class="form-input w-full" placeholder="Optional: Your phone number">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Message *</label>
+                                <textarea name="message" rows="5" required class="form-input w-full" placeholder="Tell us about your enquiry..."></textarea>
+                            </div>
+                            <div class="flex items-center space-x-2 mb-6">
+                                <input type="checkbox" id="consent" name="consent" required class="rounded">
+                                <label for="consent" class="text-sm text-gray-600">
+                                    I consent to Better Futures processing my information in accordance with our 
+                                    <a href="#" class="text-primary-600 hover:underline">Privacy Policy</a>
+                                </label>
+                            </div>
+                            <button type="submit" class="w-full btn-primary text-white font-semibold py-3">
+                                <i class="fas fa-paper-plane mr-2"></i>
+                                Send Message
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="space-y-8 fade-in">
+                    <!-- Main Office -->
+                    <div class="bg-gradient-to-br from-primary-50 to-secondary-50 rounded-3xl p-6">
+                        <h4 class="text-xl font-bold text-gray-800 mb-4 font-heading">Main Office</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-map-marker-alt text-primary-500 text-lg"></i>
+                                <span class="text-gray-700">123 Care Street, Supportville, SV1 2AB</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-phone text-primary-500 text-lg"></i>
+                                <span class="text-gray-700">
+                                    <a href="tel:+441234567890" class="hover:text-primary-600">01234 567 890</a>
+                                </span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-envelope text-primary-500 text-lg"></i>
+                                <span class="text-gray-700">
+                                    <a href="mailto:info@betterfutures.org.uk" class="hover:text-primary-600">info@betterfutures.org.uk</a>
+                                </span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-clock text-primary-500 text-lg"></i>
+                                <span class="text-gray-700">Mon-Fri: 9:00 AM - 5:00 PM</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Emergency Contact -->
+                    <div class="bg-gradient-to-br from-red-50 to-red-100 border border-red-200 rounded-3xl p-6">
+                        <h4 class="text-xl font-bold text-red-800 mb-4 font-heading">Emergency Contact</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-exclamation-triangle text-red-500 text-lg"></i>
+                                <span class="text-red-800 font-semibold">For urgent safeguarding concerns, please call:</span>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-white rounded-lg">
+                                <i class="fas fa-phone text-red-500 text-xl"></i>
+                                <span class="text-red-800">
+                                    <a href="tel:+441234567891" class="font-bold text-lg hover:text-red-700">01234 567 891</a>
+                                </span>
+                            </div>
+                            <p class="text-sm text-red-700 mt-2">
+                                Available 24 hours for safeguarding emergencies
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Contact Buttons -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <a href="tel:+441234567890" class="block bg-primary-500 hover:bg-primary-600 text-white text-center py-3 rounded-xl font-semibold transition-colors">
+                            <i class="fas fa-phone mr-2"></i>
+                            Call Us
+                        </a>
+                        <a href="mailto:info@betterfutures.org.uk" class="block bg-secondary-500 hover:bg-secondary-600 text-white text-center py-3 rounded-xl font-semibold transition-colors">
+                            <i class="fas fa-envelope mr-2"></i>
+                            Email Us
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Map -->
+            <div class="fade-in">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center font-heading">Our Locations</h3>
+                <p class="text-gray-600 text-center mb-8 max-w-3xl mx-auto">
+                    Discover our residential homes and outreach centers across the region. Each location is carefully chosen to provide a safe and nurturing environment.
+                </p>
+                <div id="map" class="map-container w-full"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live Chat Widget -->
+    <div id="liveChat" class="fixed bottom-6 right-6 z-50">
+        <button id="chatToggle" class="w-16 h-16 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 rounded-full shadow-lg flex items-center justify-center text-white text-2xl floating-chat">
+            <i class="fas fa-comments"></i>
+        </button>
+        <div id="chatWindow" class="hidden absolute bottom-20 right-0 w-80 bg-white rounded-2xl shadow-2xl border overflow-hidden">
+            <div class="bg-gradient-to-r from-primary-500 to-primary-600 p-4 text-white">
+                <div class="flex items-center justify-between">
+                    <h4 class="font-semibold">Live Chat Support</h4>
+                    <button id="closeChat" class="text-white hover:text-gray-200">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <p class="text-sm opacity-90 mt-1">Connect with our team for immediate assistance</p>
+            </div>
+            <div id="chatMessages" class="h-64 p-4 overflow-y-auto bg-gray-50">
+                <div class="text-gray-600 text-sm">Welcome! How can we help you today?</div>
+            </div>
+            <div class="p-4 border-t bg-white">
+                <div class="flex space-x-2">
+                    <input type="text" id="chatInput" placeholder="Type your message..." class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                    <button id="sendMessage" class="px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg transition-colors">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <p class="text-xs text-gray-500 mt-2">Your chat is secure and confidential</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-gradient-to-r from-primary-500 to-secondary-500 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-heart text-white"></i>
+                        </div>
+                        <span class="text-2xl font-bold font-heading">Better Futures</span>
+                    </div>
+                    <p class="text-gray-400 leading-relaxed">
+                        Creating safe, nurturing environments where children can heal, grow, and build bright futures together.
+                    </p>
+                    <div class="flex space-x-4 mt-6">
+                        <a href="#" class="w-10 h-10 bg-gray-800 hover:bg-primary-500 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 hover:bg-primary-500 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fab fa-facebook"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 hover:bg-primary-500 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fab fa-linkedin"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 hover:bg-primary-500 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#home" class="hover:text-white transition-colors">Home</a></li>
+                        <li><a href="#about" class="hover:text-white transition-colors">About Us</a></li>
+                        <li><a href="#services" class="hover:text-white transition-colors">Services</a></li>
+                        <li><a href="#contact" class="hover:text-white transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Services</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Residential Care</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Therapeutic Support</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Education Programs</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Family Services</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Contact Info</h4>
+                    <div class="space-y-2 text-gray-400">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-phone"></i>
+                            <span>01234 567 890</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-envelope"></i>
+                            <span>info@betterfutures.org.uk</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>123 Care Street, Supportville</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2026 Better Futures. All rights reserved Developed By Zannatul. |
+                    <a href="#" class="hover:text-white transition-colors">Privacy Policy</a> | 
+                    <a href="#" class="hover:text-white transition-colors">Safeguarding Policy</a> | 
+                    <a href="#" class="hover:text-white transition-colors">Terms of Use</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Fade in animation on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Form submission
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form data
+            const formData = new FormData(this);
+            const enquiryType = formData.get('enquiryType');
+            
+            // Simple validation
+            if (!this.checkValidity()) {
+                this.reportValidity();
+                return;
+            }
+            
+            // Simulate form submission
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Sending...';
+            submitBtn.disabled = true;
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Route based on enquiry type
+                let thankYouMessage = '';
+                switch(enquiryType) {
+                    case 'general':
+                        thankYouMessage = 'Thank you for your enquiry! Our general team will respond within 2 working days.';
+                        break;
+                    case 'placement':
+                        thankYouMessage = 'Thank you for your placement enquiry! Our placements team will contact you within 24 hours.';
+                        break;
+                    case 'partnership':
+                        thankYouMessage = 'Thank you for your partnership interest! Our business development team will be in touch soon.';
+                        break;
+                    default:
+                        thankYouMessage = 'Thank you for contacting us! We\'ll respond to your message shortly.';
+                }
+                
+                alert(thankYouMessage); // Replace with proper modal in production
+                
+                this.reset();
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }, 2000);
+        });
+
+        // Live chat functionality
+        const chatToggle = document.getElementById('chatToggle');
+        const chatWindow = document.getElementById('chatWindow');
+        const closeChat = document.getElementById('closeChat');
+        const chatInput = document.getElementById('chatInput');
+        const sendMessage = document.getElementById('sendMessage');
+        const chatMessages = document.getElementById('chatMessages');
+
+        chatToggle.addEventListener('click', () => {
+            chatWindow.classList.toggle('hidden');
+        });
+
+        closeChat.addEventListener('click', () => {
+            chatWindow.classList.add('hidden');
+        });
+
+        sendMessage.addEventListener('click', sendChatMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendChatMessage();
+            }
+        });
+
+        function sendChatMessage() {
+            const message = chatInput.value.trim();
+            if (message) {
+                // Add user message
+                const userMsg = document.createElement('div');
+                userMsg.className = 'flex justify-end mb-2';
+                userMsg.innerHTML = `<div class="bg-primary-500 text-white px-3 py-2 rounded-lg max-w-xs">${message}</div>`;
+                chatMessages.appendChild(userMsg);
+                
+                // Clear input
+                chatInput.value = '';
+                
+                // Simulate bot response
+                setTimeout(() => {
+                    const botResponses = [
+                        "Thank you for your message! How can we help you today?",
+                        "I understand. Let me connect you with the right team member.",
+                        "That's a great question! Our team specializes in providing comprehensive support.",
+                        "We're here to help. Could you tell me more about your enquiry?",
+                        "Thank you for reaching out. I'll make sure your message gets to the appropriate person."
+                    ];
+                    
+                    const randomResponse = botResponses[Math.floor(Math.random() * botResponses.length)];
+                    
+                    const botMsg = document.createElement('div');
+                    botMsg.className = 'flex justify-start mb-2';
+                    botMsg.innerHTML = `<div class="bg-gray-200 text-gray-800 px-3 py-2 rounded-lg max-w-xs">${randomResponse}</div>`;
+                    chatMessages.appendChild(botMsg);
+                    
+                    // Scroll to bottom
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }, 1000);
+                
+                // Scroll to bottom
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+
+        // Initialize map
+        let map;
+        function initMap() {
+            map = L.map('map').setView([52.5200, -1.5000], 10); // Example coordinates (adjust as needed)
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Example locations - replace with actual coordinates
+            const locations = [
+                {
+                    coords: [52.5200, -1.5000],
+                    name: "Hope House",
+                    description: "Our flagship residential home for children aged 8-16, offering comprehensive therapeutic support."
+                },
+                {
+                    coords: [52.4500, -1.6000],
+                    name: "Bright Futures Home",
+                    description: "Specialist care for younger children with a focus on early intervention and family support."
+                },
+                {
+                    coords: [52.5500, -1.4000],
+                    name: "Independence Lodge",
+                    description: "Transition home for young people aged 16-18 preparing for independent living."
+                },
+                {
+                    coords: [52.4800, -1.5500],
+                    name: "Outreach Hub",
+                    description: "Community support center offering short-term interventions and family services."
+                }
+            ];
+
+            locations.forEach(location => {
+                const marker = L.marker(location.coords).addTo(map);
+                marker.bindPopup(`
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg text-primary-600 mb-2">${location.name}</h3>
+                        <p class="text-gray-700">${location.description}</p>
+                        <button class="mt-3 bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-lg transition-colors">
+                            Get Directions
+                        </button>
+                    </div>
+                `);
+                
+                // Custom marker icon
+                marker.setIcon(L.divIcon({
+                    className: 'custom-marker',
+                    html: '<div class="w-8 h-8 bg-primary-500 rounded-full shadow-lg transform -translate-y-4"></div>',
+                    iconSize: [16, 16],
+                    iconAnchor: [8, 8]
+                }));
+            });
+        }
+
+        // Initialize map when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            initMap();
+        });
+
+        // Navbar background on scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 100) {
+                nav.classList.add('shadow-lg');
+                nav.classList.remove('shadow-md');
+            } else {
+                nav.classList.remove('shadow-lg');
+                nav.classList.add('shadow-md');
+            }
+        });
+
+        // Add animation classes for blob elements
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes blob {
+                0% { transform: translate(0px, 0px) scale(1); }
+                33% { transform: translate(30px, -50px) scale(1.1); }
+                66% { transform: translate(-20px, 20px) scale(0.9); }
+                100% { transform: translate(0px, 0px) scale(1); }
+            }
+            .animate-blob {
+                animation: blob 7s infinite;
+            }
+            .animation-delay-2000 {
+                animation-delay: 2s;
+            }
+            .animation-delay-4000 {
+                animation-delay: 4s;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
+```
